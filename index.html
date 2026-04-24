@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ôn Tập Thông Minh</title>
+    <style>
+      :root {
+        --bg: #fdfcf0;
+        --card: #ffffff;
+        --text: #455a64;
+        --primary: #d1e9ff;
+        --secondary: #ffecd1;
+        --success: #d4edda;
+        --danger: #f8d7da;
+      }
+      body {
+        font-family: "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+      }
+      .app-container {
+        background: var(--card);
+        width: 90%;
+        max-width: 450px;
+        padding: 35px;
+        border-radius: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        text-align: center;
+      }
+      .hidden {
+        display: none;
+      }
+      .menu-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 20px;
+      }
+      button {
+        border: none;
+        border-radius: 15px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.2s;
+        font-family: inherit;
+      }
+      .btn-topic {
+        padding: 20px;
+        background: var(--primary);
+        font-size: 16px;
+      }
+      .btn-quantity {
+        padding: 15px;
+        background: #f8f9fa;
+        font-size: 18px;
+      }
+      .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: #eee;
+        border-radius: 10px;
+        margin: 15px 0;
+      }
+      #progress {
+        height: 100%;
+        background: #4a90e2;
+        width: 0%;
+        border-radius: 10px;
+        transition: 0.3s;
+      }
+      .question-box {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin: 20px 0;
+        min-height: 50px;
+      }
+      .options-grid {
+        display: grid;
+        gap: 10px;
+      }
+      .option-btn {
+        padding: 15px;
+        border: 2px solid #f1f3f5;
+        background: white;
+        text-align: left;
+        font-size: 15px;
+      }
+      .correct {
+        background-color: var(--success) !important;
+        border-color: #c3e6cb !important;
+        color: #155724;
+      }
+      .wrong {
+        background-color: var(--danger) !important;
+        border-color: #f5c6cb !important;
+        color: #721c24;
+      }
+      .next-btn {
+        margin-top: 20px;
+        padding: 12px 30px;
+        background: var(--text);
+        color: white;
+        border-radius: 50px;
+        width: 100%;
+      }
+      .back-link {
+        cursor: pointer;
+        color: #90a4ae;
+        font-size: 14px;
+        display: block;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <div id="menu-screen">
+        <h1>📚 Ôn Tập Thông Minh</h1>
+        <div class="menu-grid">
+          <button class="btn-topic" onclick="selectTopic('Lý')">
+            ⚛️ Vật Lý
+          </button>
+          <button
+            class="btn-topic"
+            onclick="selectTopic('Hóa')"
+            style="background: #e0f2f1"
+          >
+            🧪 Hóa Học
+          </button>
+          <button
+            class="btn-topic"
+            onclick="selectTopic('Sinh')"
+            style="background: #fce4ec"
+          >
+            🌿 Sinh Học
+          </button>
+          <button
+            class="btn-topic"
+            onclick="selectTopic('Sử')"
+            style="background: #fffde7"
+          >
+            📜 Lịch Sử
+          </button>
+        </div>
+      </div>
+
+      <div id="quantity-screen" class="hidden">
+        <h2 id="selected-topic-name">Môn học</h2>
+        <div class="menu-grid">
+          <button class="btn-quantity" onclick="startQuiz(5)">5</button>
+          <button class="btn-quantity" onclick="startQuiz(10)">10</button>
+          <button class="btn-quantity" onclick="startQuiz(15)">15</button>
+          <button class="btn-quantity" onclick="startQuiz(20)">20</button>
+        </div>
+        <span class="back-link" onclick="showScreen('menu-screen')"
+          >← Quay lại</span
+        >
+      </div>
+
+      <div id="quiz-screen" class="hidden">
+        <div
+          style="display: flex; justify-content: space-between; font-size: 12px"
+        >
+          <span id="quiz-info">Câu 1/5</span>
+          <span id="timer">⏱️ 0s</span>
+        </div>
+        <div class="progress-bar"><div id="progress"></div></div>
+        <div class="question-box" id="question"></div>
+        <div class="options-grid" id="options"></div>
+        <button id="next-btn" class="next-btn hidden" onclick="handleNext()">
+          Tiếp theo →
+        </button>
+      </div>
+
+      <div id="result-screen" class="hidden">
+        <h2>Kết quả</h2>
+        <h1
+          id="score-display"
+          style="font-size: 45px; margin: 10px 0; color: #4a90e2"
+        >
+          0/0
+        </h1>
+        <p id="adaptive-msg"></p>
+        <div class="options-grid">
+          <button class="btn-topic" id="retry-btn" onclick="startAdaptive()">
+            ✍️ Ôn lại câu sai
+          </button>
+          <button
+            class="btn-topic"
+            style="background: var(--secondary)"
+            onclick="showScreen('menu-screen')"
+          >
+            🏠 Về Menu chính
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const database = {
+        Lý: [
+          {
+            q: "Lĩnh vực nghiên cứu nào sau đây là của vật lý?",
+            options: [
+              "Nghiên cứu sự thay đổi chất khí",
+              "Nghiên cứu vi khuẩn",
+              "Nghiên cứu chuyển động và năng lượng",
+              "Nghiên cứu giai cấp xã hội",
+            ],
+            a: "Nghiên cứu chuyển động và năng lượng",
+          },
+          {
+            q: "Đối tượng nghiên cứu của vật lí là?",
+            options: [
+              "Chuyển động phương tiện giao thông",
+              "Năng lượng điện và ứng dụng",
+              "Các ngôi sao và hành tinh",
+              "Vật chất, năng lượng và sự vận động của chúng",
+            ],
+            a: "Vật chất, năng lượng và sự vận động của chúng",
+          },
+          {
+            q: "Mục tiêu của vật lí là?",
+            options: [
+              "Tìm quy luật chuyển động hành tinh",
+              "Khám phá sự vận động con người",
+              "Tìm quy luật chi phối vật chất và năng lượng",
+              "Tìm cấu tạo nguyên tử, phân tử",
+            ],
+            a: "Tìm quy luật chi phối vật chất và năng lượng",
+          },
+          {
+            q: "Lĩnh vực nghiên cứu nào sau đây thuộc về cấp độ vi mô của vật lí?",
+            options: [
+              "Tương tác giữa các điện tích",
+              "Chuyển động của hành tinh",
+              "Năng lượng sáng và gió",
+              "Thấu kính và gương",
+            ],
+            a: "Tương tác giữa các điện tích",
+          },
+          {
+            q: "Đại lượng đặc trưng cho mức quán tính của một vật là?",
+            options: ["Trọng lượng", "Khối lượng", "Vận tốc", "Lực"],
+            a: "Khối lượng",
+          },
+          {
+            q: "Trong hệ đơn vị SI, phát biểu nào sau đây về đơn vị là đúng?",
+            options: [
+              "Chiều dài: km",
+              "Khối lượng: g",
+              "Nhiệt độ: oC",
+              "Thời gian: s",
+            ],
+            a: "Thời gian: s",
+          },
+          {
+            q: "Vectơ gia tốc của chuyển động thẳng biến đổi đều?",
+            options: [
+              "Phương vuông góc vận tốc",
+              "Có độ lớn không đổi",
+              "Cùng hướng vận tốc",
+              "Ngược hướng vận tốc",
+            ],
+            a: "Có độ lớn không đổi",
+          },
+          {
+            q: "Chọn ý sai khi nói về chất điểm chuyển động thẳng biến đổi đều?",
+            options: [
+              "Gia tốc không đổi",
+              "Tốc độ tức thời biến đổi đều",
+              "Gia tốc tăng dần đều theo thời gian",
+              "Có thể chậm dần đều rồi nhanh dần đều",
+            ],
+            a: "Gia tốc tăng dần đều theo thời gian",
+          },
+          {
+            q: "Khái niệm đặc trưng cho chuyển động về sự nhanh chậm và phương chiều là?",
+            options: [
+              "Vectơ gia tốc tức thời",
+              "Vectơ gia tốc trung bình",
+              "Vectơ vận tốc tức thời",
+              "Vectơ vận tốc trung bình",
+            ],
+            a: "Vectơ vận tốc tức thời",
+          },
+          {
+            q: "Trong công thức v = v0 + at của chuyển động thẳng nhanh dần đều thì?",
+            options: [
+              "v luôn dương",
+              "a luôn dương",
+              "Tích a.v luôn dương",
+              "Tích a.v luôn âm",
+            ],
+            a: "Tích a.v luôn dương",
+          },
+          {
+            q: "Năng lượng mà một vật có được do chuyển động được gọi là?",
+            options: ["Thế năng", "Động năng", "Nhiệt năng", "Cơ năng"],
+            a: "Động năng",
+          },
+          {
+            q: "Phát biểu nào sau đây là sai khi nói về năng lượng?",
+            options: [
+              "Năng lượng là đại lượng vô hướng",
+              "Năng lượng có thể chuyển hóa",
+              "Năng lượng luôn bảo toàn",
+              "Trong hệ SI, đơn vị là calo",
+            ],
+            a: "Trong hệ SI, đơn vị là calo",
+          },
+          {
+            q: "Nhiên liệu khi bị đốt cháy giải phóng năng lượng dưới dạng?",
+            options: [
+              "Nhiệt và ánh sáng",
+              "Nhiệt và hóa học",
+              "Nhiệt và âm thanh",
+              "Quang năng và âm thanh",
+            ],
+            a: "Nhiệt và ánh sáng",
+          },
+          {
+            q: "Vật dụng nào không có sự chuyển hóa từ điện năng sang cơ năng?",
+            options: ["Quạt điện", "Máy giặt", "Bàn là", "Máy sấy tóc"],
+            a: "Bàn là",
+          },
+          {
+            q: "Đơn vị nào sau đây là đơn vị của công?",
+            options: ["N/m", "kg.m2/s2", "N/s", "kg.m2/s"],
+            a: "kg.m2/s2",
+          },
+          {
+            q: "Vectơ động lượng p và vectơ vận tốc v của một chất điểm luôn?",
+            options: [
+              "Cùng phương, ngược chiều",
+              "Cùng phương, cùng chiều",
+              "Vuông góc",
+              "Hợp với nhau một góc alpha",
+            ],
+            a: "Cùng phương, cùng chiều",
+          },
+          {
+            q: "Đơn vị nào sau đây không phải là đơn vị công suất?",
+            options: ["J.s", "W", "N.m/s", "HP"],
+            a: "J.s",
+          },
+          {
+            q: "Đại lượng đặc trưng cho khả năng sinh công trong một đơn vị thời gian là?",
+            options: ["Công cơ học", "Công phát động", "Công cản", "Công suất"],
+            a: "Công suất",
+          },
+          {
+            q: "Chuyển động tròn đều có?",
+            options: [
+              "Vectơ vận tốc không đổi",
+              "Tốc độ phụ thuộc bán kính",
+              "Tốc độ góc phụ thuộc bán kính",
+              "Chu kì tỉ lệ với thời gian",
+            ],
+            a: "Tốc độ phụ thuộc bán kính",
+          },
+          {
+            q: "Khi vận tốc của vật tăng gấp đôi thì động lượng sẽ?",
+            options: [
+              "Không thay đổi",
+              "Tăng gấp đôi",
+              "Giảm đi một nửa",
+              "Đổi chiều",
+            ],
+            a: "Tăng gấp đôi",
+          },
+        ],
+        Hóa: [
+          {
+            q: "Kí hiệu enthalpy tạo thành chuẩn (nhiệt tạo thành chuẩn) của một chất là?",
+            options: ["ΔᵣH⁰₂₉₈", "ΔfH⁰₂₉₈", "ΔᵣH", "ΔfH"],
+            a: "ΔfH⁰₂₉₈",
+          },
+          {
+            q: "Phát biểu nào dưới đây là đúng về nhiệt phản ứng?",
+            options: [
+              "Phản ứng tỏa nhiệt có ΔᵣH⁰₂₉₈ > 0",
+              "Phản ứng thu nhiệt có ΔᵣH⁰₂₉₈ < 0",
+              "Phản ứng tỏa nhiệt có ΔᵣH⁰₂₉₈ < 0",
+              "Phản ứng thu nhiệt có ΔᵣH⁰₂₉₈ = 0",
+            ],
+            a: "Phản ứng tỏa nhiệt có ΔᵣH⁰₂₉₈ < 0",
+          },
+          {
+            q: "Tính chất hóa học đặc trưng của các đơn chất halogen là?",
+            options: ["Tính khử", "Tính oxi hóa", "Tính acid", "Tính base"],
+            a: "Tính oxi hóa",
+          },
+          {
+            q: "Đơn chất halogen tồn tại ở thể lỏng trong điều kiện thường là?",
+            options: ["Fluorine", "Iodine", "Bromine", "Chlorine"],
+            a: "Bromine",
+          },
+          {
+            q: "Trong phản ứng oxi hoá – khử, chất oxi hoá là chất?",
+            options: [
+              "Nhận electron",
+              "Nhường proton",
+              "Nhường electron",
+              "Nhận proton",
+            ],
+            a: "Nhận electron",
+          },
+          {
+            q: "Yếu tố làm tăng tốc độ phản ứng khi rắc men vào tinh bột để ủ rượu là?",
+            options: ["Nhiệt độ", "Chất xúc tác", "Nồng độ", "Áp suất"],
+            a: "Chất xúc tác",
+          },
+          {
+            q: "Số oxi hóa của nguyên tố nitrogen trong hợp chất HNO₃ là?",
+            options: ["-3", "+3", "+5", "+4"],
+            a: "+5",
+          },
+          {
+            q: "Trong phản ứng: SO₂ + Cl₂ + 2H₂O → 2HCl + H₂SO₄, chlorine là chất?",
+            options: [
+              "Không oxi hóa khử",
+              "Khử",
+              "Vừa oxi hóa, vừa khử",
+              "Oxi hóa",
+            ],
+            a: "Oxi hóa",
+          },
+          {
+            q: "Cấu hình electron lớp ngoài cùng của nguyên tử các nguyên tố halogen là?",
+            options: ["ns²np²", "ns²np³", "ns²np⁵", "ns²np⁴"],
+            a: "ns²np⁵",
+          },
+          {
+            q: "Liên kết hóa học trong phân tử Cl₂ là?",
+            options: [
+              "Liên kết cộng hóa trị không cực",
+              "Liên kết cộng hóa trị có cực",
+              "Liên kết ion",
+              "Liên kết cho nhận",
+            ],
+            a: "Liên kết cộng hóa trị không cực",
+          },
+          {
+            q: "Phản ứng giải phóng năng lượng dưới dạng nhiệt gọi là?",
+            options: [
+              "Phản ứng tỏa nhiệt",
+              "Phản ứng thu nhiệt",
+              "Phản ứng oxi hóa – khử",
+              "Phản ứng phân hủy",
+            ],
+            a: "Phản ứng tỏa nhiệt",
+          },
+          {
+            q: "Độ âm điện các nguyên tố giảm dần theo thứ tự: F > Cl > Br > I?",
+            options: ["Đúng", "Sai"],
+            a: "Đúng",
+          },
+          {
+            q: "Trong tự nhiên, các halogen tồn tại ở dạng đơn chất?",
+            options: ["Đúng", "Sai"],
+            a: "Sai",
+          },
+          {
+            q: "Nhiệt độ nóng chảy của các đơn chất tăng dần: F₂ < Cl₂ < Br₂ < I₂?",
+            options: ["Đúng", "Sai"],
+            a: "Đúng",
+          },
+          {
+            q: "Trong hợp chất, các halogen chỉ có số oxi hóa là -1?",
+            options: ["Đúng", "Sai"],
+            a: "Sai",
+          },
+          {
+            q: "Số oxi hóa của magnesium trong MgCl₂ là?",
+            options: ["+1", "+2", "0", "-2"],
+            a: "+2",
+          },
+          {
+            q: "Số oxi hoá của nitrogen trong NH₄NO₂ là?",
+            options: ["0 và +3", "+5", "+3", "-3 và +3"],
+            a: "-3 và +3",
+          },
+          {
+            q: "Điều kiện nào sau đây không phải là điều kiện chuẩn?",
+            options: [
+              "1 bar, 25oC",
+              "1 bar, 298K",
+              "1 bar, 25oC",
+              "1 bar, 25K",
+            ],
+            a: "1 bar, 25K",
+          },
+          {
+            q: "Dấu hiệu nhận biết phản ứng oxi hóa – khử là dựa trên sự thay đổi của?",
+            options: [
+              "Khối lượng nguyên tử",
+              "Số oxi hóa",
+              "Số hiệu nguyên tử",
+              "Số khối",
+            ],
+            a: "Số oxi hóa",
+          },
+          {
+            q: "Phản ứng toả nhiệt thì giá trị ∆rH như thế nào?",
+            options: ["∆rH = 0", "∆rH < 0", "∆rH > 0", "∆rH ≥ 0"],
+            a: "∆rH < 0",
+          },
+        ],
+        Sinh: [
+          {
+            q: "Vi sinh vật trong hoạt động sống tiết ra axit làm giảm độ PH của môi trường là?",
+            options: [
+              "Xạ khuẩn",
+              "Vi khuẩn lam",
+              "Vi khuẩn lactic",
+              "Vi khuẩn lưu huỳnh",
+            ],
+            a: "Vi khuẩn lactic",
+          },
+          {
+            q: "Nhóm vi sinh vật nào có nhu cầu độ ẩm cao trong môi trường sống nhất?",
+            options: ["Vi khuẩn", "Nấm men", "Xạ khuẩn", "Nấm mốc"],
+            a: "Vi khuẩn",
+          },
+          {
+            q: "Phát biểu nào sau đây đúng khi nói về giảm phân?",
+            options: [
+              "Có hai lần nhân đôi NST",
+              "Có một lần phân bào",
+              "Chỉ xảy ra ở tế bào xô-ma",
+              "Tế bào con có số NST bằng một nửa tế bào mẹ",
+            ],
+            a: "Tế bào con có số NST bằng một nửa tế bào mẹ",
+          },
+          {
+            q: "Nhờ những quá trình nào mà bộ NST đặc trưng của loài được duy trì ổn định qua các thế hệ?",
+            options: [
+              "Giảm phân",
+              "Thụ tinh",
+              "Nguyên phân",
+              "Cả 3 quá trình trên",
+            ],
+            a: "Cả 3 quá trình trên",
+          },
+          {
+            q: "Số lượng tế bào con sinh ra từ 1 tế bào mẹ sau 1 lần nguyên phân là bao nhiêu?",
+            options: ["1 tế bào", "2 tế bào", "3 tế bào", "4 tế bào"],
+            a: "2 tế bào",
+          },
+          {
+            q: "Hoạt động nào sau đây thuộc loại miễn dịch thể dịch?",
+            options: [
+              "Thực bào",
+              "Sản xuất ra bạch cầu",
+              "Sản xuất ra kháng thể",
+              "Tất cả các hoạt động trên",
+            ],
+            a: "Sản xuất ra kháng thể",
+          },
+          {
+            q: "Giai đoạn nào xảy ra sự liên kết giữa các thụ thể của vi-rut với thụ thể của tế bào chủ?",
+            options: [
+              "Giai đoạn xâm nhập",
+              "Giai đoạn sinh tổng hợp",
+              "Giai đoạn hấp phụ",
+              "Giai đoạn phóng thích",
+            ],
+            a: "Giai đoạn hấp phụ",
+          },
+          {
+            q: "Chất gây phản ứng đặc hiệu với kháng nguyên được gọi là?",
+            options: ["Độc tố", "Kháng thể", "Chất cảm ứng", "Hoocmon"],
+            a: "Kháng thể",
+          },
+          {
+            q: "Kiểu dinh dưỡng dựa vào nguồn năng lượng từ chất vô cơ và nguồn cacbon CO2 gọi là?",
+            options: [
+              "Quang dị dưỡng",
+              "Hoá dị dưỡng",
+              "Quang tự dưỡng",
+              "Hoá tự dưỡng",
+            ],
+            a: "Hoá tự dưỡng",
+          },
+          {
+            q: "Phát biểu nào sau đây đúng khi nói về cơ chế của quang hợp?",
+            options: [
+              "Pha sáng diễn ra trước, pha tối sau",
+              "Pha tối xảy ra trước, pha sáng sau",
+              "Hai pha diễn ra đồng thời",
+              "Chỉ có pha sáng",
+            ],
+            a: "Pha sáng diễn ra trước, pha tối sau",
+          },
+          {
+            q: "Trong chu trình Crep, mỗi phân tử acetyl-CoA oxi hoá hoàn toàn tạo ra bao nhiêu CO2?",
+            options: ["4 phân tử", "2 phân tử", "3 phân tử", "1 phân tử"],
+            a: "2 phân tử",
+          },
+          {
+            q: "Thứ tự nào sau đây đúng với trình tự phân chia nhân trong nguyên phân?",
+            options: [
+              "Đầu, sau, cuối, giữa",
+              "Sau, giữa, đầu, cuối",
+              "Đầu, giữa, sau, cuối",
+              "Giữa, sau, đầu, cuối",
+            ],
+            a: "Đầu, giữa, sau, cuối",
+          },
+          {
+            q: "Chất nào được cây xanh sử dụng làm nguyên liệu của quá trình quang hợp?",
+            options: [
+              "Khí ôxi và đường",
+              "Đường và nước",
+              "Đường và khí carbonic",
+              "Khí carbonic và nước",
+            ],
+            a: "Khí carbonic và nước",
+          },
+          {
+            q: "Quá trình phân chia nhân trong một chu kì nguyên phân bao gồm bao nhiêu kỳ?",
+            options: ["Một kỳ", "Ba kỳ", "Hai kỳ", "Bốn kỳ"],
+            a: "Bốn kỳ",
+          },
+          {
+            q: "Vi-rut nào sau đây gây hội chứng suy giảm miễn dịch ở người?",
+            options: ["Thể thực khuẩn", "H5N1", "HIV", "Virut của E.coli"],
+            a: "HIV",
+          },
+          {
+            q: "Quá trình phát triển của bệnh AIDS có mấy giai đoạn?",
+            options: [
+              "5 giai đoạn",
+              "4 giai đoạn",
+              "3 giai đoạn",
+              "2 giai đoạn",
+            ],
+            a: "3 giai đoạn",
+          },
+          {
+            q: "Quá trình ôxi hoá tiếp tục axit piruvic xảy ra ở đâu?",
+            options: [
+              "Màng ngoài ti thể",
+              "Trong chất nền ti thể",
+              "Bộ máy Golgi",
+              "Ribôxôm",
+            ],
+            a: "Trong chất nền ti thể",
+          },
+          {
+            q: "Bệnh nào sau đây không phải do Vi-rut gây ra?",
+            options: ["Bại liệt", "Viêm gan B", "Lang ben", "Quai bị"],
+            a: "Lang ben",
+          },
+          {
+            q: "Tổng hợp hữu cơ từ vô cơ sử dụng năng lượng ánh sáng gọi là?",
+            options: [
+              "Hoá tổng hợp",
+              "Hoá phân li",
+              "Quang tổng hợp",
+              "Quang phân li",
+            ],
+            a: "Quang tổng hợp",
+          },
+          {
+            q: "Trong sinh sản của VSV nhân sơ, hình thành vách ngăn xảy ra ở hình thức nào?",
+            options: [
+              "Bào tử và nảy chồi",
+              "Phân đôi",
+              "Nảy chồi và phân đôi",
+              "Bào tử",
+            ],
+            a: "Phân đôi",
+          },
+        ],
+        Sử: [
+          {
+            q: "Một trong những nguyên nhân thất bại chủ yếu của phong trào nông dân Tây Sơn là?",
+            options: [
+              "Không có sự giúp đỡ của nước ngoài",
+              "Nội bộ bị chia rẽ, mất đoàn kết",
+              "Không có đường lối kháng chiến đúng đắn",
+              "Quân Thanh quá mạnh",
+            ],
+            a: "Nội bộ bị chia rẽ, mất đoàn kết",
+          },
+          {
+            q: "Năm 1831, công nhân dệt thành phố Li-ông (Pháp) đấu tranh đòi quyền lợi gì?",
+            options: [
+              "Thiết lập nền cộng hòa",
+              "Nghỉ ngày chủ nhật có lương",
+              "Được tự do bầu cử",
+              "Tăng lương, giảm giờ làm",
+            ],
+            a: "Tăng lương, giảm giờ làm",
+          },
+          {
+            q: "Đâu là nhận xét không đúng về các cuộc đấu tranh giành độc lập thời Bắc thuộc từ thế kỉ I đến X?",
+            options: [
+              "Nổ ra lẻ tẻ, thiếu liên kết",
+              "Diễn ra trên phạm vi rộng lớn, quyết liệt",
+              "Thu hút đông đảo các tầng lớp nhân dân",
+              "Tất cả đều thất bại",
+            ],
+            a: "Tất cả đều thất bại",
+          },
+          {
+            q: "Vào triều đại của vị vua nào bộ máy nhà nước phong kiến Việt Nam hoàn chỉnh nhất?",
+            options: [
+              "Lê Thái Tông",
+              "Lê Thánh Tông",
+              "Lê Nhân Tông",
+              "Lê Anh Tông",
+            ],
+            a: "Lê Thánh Tông",
+          },
+          {
+            q: "Chiến thắng của quân dân Đại Việt đã mở ra thời đại mới - thời đại độc lập tự chủ lâu dài của dân tộc ta là?",
+            options: [
+              "Chiến thắng Bạch Đằng năm 938",
+              "Chiến thắng Như Nguyệt năm 1075",
+              "Chiến thắng Bạch Đằng năm 1288",
+              "Chiến thắng Chi Lăng-Xương Giang năm 1427",
+            ],
+            a: "Chiến thắng Bạch Đằng năm 938",
+          },
+          {
+            q: "Phật giáo phát triển mạnh mẽ nhất ở nước ta vào thời kì nào?",
+            options: [
+              "Dưới thời nhà Đinh – Tiền Lê",
+              "Dưới thời nhà Lý – Trần",
+              "Dưới thời nhà Hồ",
+              "Dưới thời nhà Lê Sơ",
+            ],
+            a: "Dưới thời nhà Lý – Trần",
+          },
+          {
+            q: "Tháng 9-1791, Hiến pháp mới thông qua quy định nước Pháp theo thể chế chính trị nào?",
+            options: [
+              "Quân chủ chuyên chế",
+              "Cộng hòa tư sản",
+              "Quân chủ lập hiến",
+              "Chế độ cộng hòa",
+            ],
+            a: "Quân chủ lập hiến",
+          },
+          {
+            q: "Tháng 2/1848, một tác phẩm nổi tiếng của Mác, Ăng-ghen ra đời, đó là tác phẩm nào?",
+            options: [
+              "Đồng minh những người vô sản",
+              "Đồng minh những người cộng sản",
+              "Tuyên ngôn của Đảng cộng sản",
+              "Tuyên ngôn những người chính nghĩa",
+            ],
+            a: "Tuyên ngôn của Đảng cộng sản",
+          },
+          {
+            q: "Các tầng lớp chính trong xã hội quốc gia Văn Lang – Âu Lạc là?",
+            options: [
+              "Vua, quan lại, tăng lữ",
+              "Vua, quý tộc, dân tự do, nô tì",
+              "Vua, tăng lữ, nông dân tự canh",
+              "Vua, địa chủ và nông nô",
+            ],
+            a: "Vua, quý tộc, dân tự do, nô tì",
+          },
+          {
+            q: "Việc nhà Lý gả công chúa và ban hành chức tước cho các tù trưởng dân tộc ít người nhằm mục đích gì?",
+            options: [
+              "Thắt chặt tình đoàn kết giữa các dân tộc",
+              "Lấy lòng người dân tộc thiểu số",
+              "Thực hiện chính sách đa dân tộc",
+              "Giúp các dân tộc thiểu số phát triển kinh tế",
+            ],
+            a: "Thắt chặt tình đoàn kết giữa các dân tộc",
+          },
+          {
+            q: "Bài học được rút ra để Việt Nam có thể bắt kịp sự phát triển của các nước tiên tiến trên thế giới hiện nay là?",
+            options: [
+              "Tích cực phát triển Nho giáo",
+              "Khuyến khích học chữ Hán và chữ Nôm",
+              "Đẩy mạnh phát triển khoa học – kĩ thuật",
+              "Chú trọng các nội dung kinh, sử trong giáo dục",
+            ],
+            a: "Đẩy mạnh phát triển khoa học – kĩ thuật",
+          },
+          {
+            q: "Khi quân Phổ chuẩn bị tấn công vào nước Pháp, giai cấp tư sản thành lập chính phủ lâm thời với tên gọi là gì?",
+            options: [
+              "Chính phủ Vệ quốc",
+              "Chính phủ yêu nước",
+              "Chính phủ lập quốc",
+              "Chính phủ cứu quốc",
+            ],
+            a: "Chính phủ Vệ quốc",
+          },
+          {
+            q: "Sắp xếp theo thứ tự thời gian tồn tại của các triều đại phong kiến Việt Nam trong các thế kỉ X-XV?",
+            options: [
+              "Lí, Trần, Ngô, Đinh, Tiền Lê, Hồ, Lê sơ",
+              "Ngô, Đinh, Tiền Lê, Lí, Trần, Hồ, Lê sơ",
+              "Ngô, Đinh, Tiền Lê, Hồ, Lí, Trần, Lê sơ",
+              "Ngô, Đinh, Tiền Lê, Trần, Hồ, Lí, Lê sơ",
+            ],
+            a: "Ngô, Đinh, Tiền Lê, Lí, Trần, Hồ, Lê sơ",
+          },
+          {
+            q: "Những tiến bộ về khoa học-kĩ thuật của thế giới tư bản chủ nghĩa những năm cuối thế kỉ XIX chủ yếu là?",
+            options: [
+              "Động cơ đốt trong và động cơ điện",
+              "Phát minh và sử dụng nhiệt lượng",
+              "Phát minh và sử dụng máy hơi nước",
+              "Phát minh và sử dụng động cơ học",
+            ],
+            a: "Động cơ đốt trong và động cơ điện",
+          },
+          {
+            q: "Nhà Nguyễn đặt quan hệ ngoại giao với các nước phương Tây như thế nào?",
+            options: [
+              "Đặt quan hệ ngoại giao rộng rãi",
+              "Thi hành chính sách tương đối mở",
+              "Thực hiện mở cửa hoàn toàn",
+              "Chủ trương đóng cửa, không chấp nhận quan hệ",
+            ],
+            a: "Chủ trương đóng cửa, không chấp nhận quan hệ",
+          },
+          {
+            q: "Một trong những tín ngưỡng chủ yếu và phổ biến của cư dân Văn Lang – Âu Lạc là?",
+            options: [
+              "Thờ cúng tổ tiên",
+              "Sùng bái tự nhiên",
+              "Thờ thần mặt trời",
+              "Thờ thần núi",
+            ],
+            a: "Thờ cúng tổ tiên",
+          },
+          {
+            q: "Bài học lớn nhất được rút ra từ sự thất bại của Công xã Pari là gì?",
+            options: [
+              "Phải thành lập chính đảng lãnh đạo",
+              "Phải thực hiện liên minh công nông",
+              "Phải kiên quyết trấn áp kẻ thù",
+              "Phải thực hiện triệt để chuyên chính vô sản",
+            ],
+            a: "Phải thành lập chính đảng lãnh đạo",
+          },
+          {
+            q: "Địa danh nào sau đây không phải là trung tâm buôn bán nổi tiếng của nước ta trong các thế kỷ XVI- XVIII?",
+            options: ["Thăng Long", "Phố Hiến", "Hội An", "Bắc Ninh"],
+            a: "Bắc Ninh",
+          },
+          {
+            q: "Từ thế kỉ VII đến cuối thế kỉ XV là giai đoạn văn minh Đông Nam Á?",
+            options: [
+              "Bước đầu hình thành",
+              "Bước đầu phát triển",
+              "Phát triển rực rỡ",
+              "Tiếp tục phát triển",
+            ],
+            a: "Phát triển rực rỡ",
+          },
+          {
+            q: "Văn minh phương Tây bắt đầu ảnh hưởng đến Đông Nam Á trong giai đoạn?",
+            options: [
+              "Đầu Công nguyên đến thế kỉ VII",
+              "Thế kỉ VII đến thế kỉ XV",
+              "Thế kỉ XVI đến thế kỉ XIX",
+              "Thế kỉ XIX đến nay",
+            ],
+            a: "Thế kỉ XVI đến thế kỉ XIX",
+          },
+        ],
+      };
+      let tempTopic = "",
+        questions = [],
+        wrongs = [],
+        currentWrongs = [];
+      let curIdx = 0,
+        score = 0,
+        time = 0,
+        timer,
+        canClick = true;
+
+      function shuffle(arr) {
+        return arr.sort(() => Math.random() - 0.5);
+      }
+
+      function selectTopic(topic) {
+        tempTopic = topic;
+        document.getElementById("selected-topic-name").innerText =
+          "Môn " + topic;
+        showScreen("quantity-screen");
+      }
+
+      function startQuiz(num) {
+        let all = shuffle([...database[tempTopic]]);
+        questions = all.slice(0, num);
+        currentWrongs = [];
+        curIdx = 0;
+        score = 0;
+        time = 0;
+        showScreen("quiz-screen");
+        runTimer();
+        loadQ();
+      }
+
+      function loadQ() {
+        canClick = true;
+        const data = questions[curIdx];
+        document.getElementById("question").innerText = data.q;
+        document.getElementById("quiz-info").innerText =
+          `Câu ${curIdx + 1}/${questions.length}`;
+        document.getElementById("progress").style.width =
+          (curIdx / questions.length) * 100 + "%";
+        document.getElementById("next-btn").classList.add("hidden");
+
+        const optBox = document.getElementById("options");
+        optBox.innerHTML = "";
+        shuffle([...data.options]).forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.innerText = opt;
+          btn.onclick = () => checkAnswer(opt, btn);
+          optBox.appendChild(btn);
+        });
+      }
+
+      function checkAnswer(selected, btn) {
+        if (!canClick) return;
+        canClick = false;
+
+        const correct = questions[curIdx].a;
+        const allBtns = document.querySelectorAll(".option-btn");
+
+        if (selected === correct) {
+          btn.classList.add("correct");
+          score++;
+        } else {
+          btn.classList.add("wrong");
+          allBtns.forEach((b) => {
+            if (b.innerText === correct) b.classList.add("correct");
+          });
+          currentWrongs.push(questions[curIdx]);
+        }
+        document.getElementById("next-btn").classList.remove("hidden");
+      }
+
+      function handleNext() {
+        curIdx++;
+        if (curIdx < questions.length) loadQ();
+        else finish();
+      }
+
+      function finish() {
+        clearInterval(timer);
+        showScreen("result-screen");
+        document.getElementById("score-display").innerText =
+          `${score}/${questions.length}`;
+
+        const retryBtn = document.getElementById("retry-btn");
+        if (currentWrongs.length > 0) {
+          retryBtn.classList.remove("hidden");
+          document.getElementById("adaptive-msg").innerText =
+            `Bạn cần xem lại ${currentWrongs.length} câu đã sai!`;
+        } else {
+          retryBtn.classList.add("hidden");
+          document.getElementById("adaptive-msg").innerText =
+            "Tuyệt vời! Bạn đã thuộc bài.";
+        }
+      }
+
+      function startAdaptive() {
+        questions = [...currentWrongs];
+        currentWrongs = [];
+        curIdx = 0;
+        score = 0;
+        showScreen("quiz-screen");
+        loadQ();
+      }
+
+      function showScreen(id) {
+        [
+          "menu-screen",
+          "quantity-screen",
+          "quiz-screen",
+          "result-screen",
+        ].forEach((s) => {
+          document.getElementById(s).classList.add("hidden");
+        });
+        document.getElementById(id).classList.remove("hidden");
+      }
+
+      function runTimer() {
+        clearInterval(timer);
+        timer = setInterval(() => {
+          time++;
+          document.getElementById("timer").innerText = `⏱️ ${time}s`;
+        }, 1000);
+      }
+    </script>
+  </body>
+</html>
